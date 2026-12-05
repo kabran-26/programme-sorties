@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Programme des sorties</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calme, rassurant, très lisible pour une personne âgée sur téléphone
+   IDEA: la feuille de programme imprimée, à remplir case par case
+   PICTURE: la feuille elle-même, en aperçu fidèle au modèle Word
+   COLOUR and TYPE: bleu marine #1F3A5F, doré #C9A227, rouge des dates #B23A3A ; Lato
+   LAYOUT: une colonne, deux grandes étapes « Remplir » puis « Voir et envoyer » */
+:root{color-scheme:light dark;--bg:light-dark(#f3f5f8,#11161d);--card:light-dark(#fff,#1a222c);--ink:light-dark(#1b2430,#e9eef4);--mute:light-dark(#5a6673,#a7b3c0);--line:light-dark(#d5dde7,#2e3a48);--navy:#1F3A5F;--gold:#C9A227;--red:#B23A3A;--field:light-dark(#fff,#0f141a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Lato,system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--navy);color:#fff;padding:18px max(4vw,14px) 0;position:sticky;top:0;z-index:5}
+.top h1{margin:0;font-size:22px;line-height:1.15;font-weight:900}
+.top p{margin:2px 0 12px;color:var(--gold);font-weight:700;font-size:15px}
+.tabs{display:flex;gap:6px}
+.tab{flex:1;min-height:54px;border:0;border-radius:12px 12px 0 0;background:#2c4c75;color:#dfe8f3;font-weight:900;font-size:17px;cursor:pointer}
+.tab[aria-selected=true]{background:var(--bg);color:var(--navy)}
+:root[data-theme=dark] .tab[aria-selected=true]{color:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .tab[aria-selected=true]{color:#fff}}
+.saved{position:absolute;right:max(4vw,14px);top:20px;font-size:13px;color:#cfe0f2}
+</style>
+<header class="top">
+  <h1>Programme des sorties en prédication</h1>
+  <p id="sub">—</p>
+  <span class="saved" id="saved"></span>
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" id="t1" aria-selected="true">① Remplir</button>
+    <button class="tab" role="tab" id="t2" aria-selected="false">② Voir et envoyer</button>
+  </div>
+</header>
+
+<style>
+main{max-width:760px;margin:0 auto;padding:16px max(4vw,12px) 90px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:18px}
+.card h2{margin:0 0 4px;font-size:20px;color:var(--ink)}
+.card h2 b{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--gold);color:#fff;font-size:16px;margin-right:8px}
+.help{margin:0 0 12px;color:var(--mute);font-size:15px}
+.row{border-top:1px dashed var(--line);padding:12px 0}
+.row:first-of-type{border-top:0}
+.rowhead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+.badge{font-weight:900;color:var(--navy);background:light-dark(#e6edf6,#24344a);padding:4px 12px;border-radius:20px;font-size:16px}
+:root[data-theme=dark] .badge{color:#cfe0f2}
+.date{color:var(--red);font-weight:700;font-size:15px}
+label{display:block;font-size:14px;color:var(--mute);margin:8px 0 3px;font-weight:700}
+input,select,textarea{width:100%;min-height:50px;font-size:18px;padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:var(--field)}
+textarea{min-height:80px;resize:vertical}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid var(--gold);outline-offset:1px;border-color:var(--navy)}
+.g2{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:10px}
+.g2b{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.btn{min-height:52px;border:0;border-radius:12px;padding:0 18px;font-weight:900;font-size:17px;cursor:pointer}
+.add{width:100%;background:light-dark(#e6edf6,#24344a);color:var(--ink);margin-top:8px}
+.del{background:transparent;color:var(--red);border:2px solid var(--red);min-height:44px;font-size:15px;padding:0 12px}
+.go{width:100%;background:var(--navy);color:#fff;font-size:19px;min-height:60px}
+.small{font-size:13px;color:var(--mute);text-align:center;margin-top:10px}
+.reset{background:transparent;color:var(--mute);text-decoration:underline;border:0;font-size:14px;min-height:44px;cursor:pointer}
+</style>
+<main id="p1">
+  <section class="card">
+    <h2><b>1</b>La période</h2>
+    <p class="help">Choisissez le premier mois et le nombre de mois. Les dates des dimanches se calculent toutes seules.</p>
+    <div class="g2b">
+      <div><label for="start">Premier mois</label><input type="month" id="start"></div>
+      <div><label for="nb">Nombre de mois</label><select id="nb"></select></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2><b>2</b>Chaque semaine</h2>
+    <p class="help">Les mêmes sorties, tous les mois.</p>
+    <div id="week"></div>
+    <button class="btn add" id="addWeek">+ Ajouter un jour</button>
+  </section>
+
+  <section class="card">
+    <h2><b>3</b>Le 1<sup>er</sup> dimanche de chaque mois</h2>
+    <p class="help">Une sortie spéciale par mois.</p>
+    <div id="sun"></div>
+  </section>
+
+  <section class="card">
+    <h2><b>4</b>Les jours fériés</h2>
+    <p class="help">Touchez la date pour choisir dans le calendrier. Le jour (lundi, mardi…) s'écrit tout seul.</p>
+    <div id="hol"></div>
+    <button class="btn add" id="addHol">+ Ajouter un jour férié</button>
+  </section>
+
+  <section class="card">
+    <h2><b>5</b>À retenir</h2>
+    <p class="help">Une remarque par case. Laissez vide si inutile.</p>
+    <div id="notes"></div>
+  </section>
+
+  <button class="btn go" id="toView">Voir le programme →</button>
+  <p class="small">Tout ce que vous écrivez est gardé sur ce téléphone.<br>
+  <button class="reset" id="reset">Remettre l'exemple de départ</button></p>
+</main>
+
+<style>
+#p2{max-width:900px;margin:0 auto;padding:16px max(4vw,12px) 90px}
+.actions{display:grid;gap:10px;margin-bottom:16px}
+.img{background:#25D366;color:#073b1d}
+.pdf{background:var(--navy);color:#fff}
+.back{background:light-dark(#e6edf6,#24344a);color:var(--ink)}
+.msg{font-size:15px;color:var(--mute);text-align:center;min-height:22px;margin:0}
+.frame{width:100%;overflow:hidden;border-radius:6px;box-shadow:0 6px 24px rgba(0,0,0,.18);background:#fff}
+.scale{transform-origin:0 0}
+/* La feuille, à la taille A4 (794 px) */
+.sheet{width:794px;background:#fff;color:#222;padding:40px 40px 36px;font:13px/1.35 Lato,Arial,sans-serif}
+.sheet .ban{background:#1F3A5F;color:#fff;text-align:center;padding:16px 10px 14px}
+.sheet .ban h3{margin:0;font-size:23px;font-weight:900;letter-spacing:.3px}
+.sheet .ban div{color:#C9A227;font-weight:900;font-size:16px;margin-top:4px}
+.sheet h4{margin:18px 0 7px;padding-bottom:4px;border-bottom:2.5px solid #C9A227;color:#1F3A5F;font-size:17px;font-weight:900}
+.sheet h4 i{font-weight:400;color:#5A6673;font-size:12px;margin-left:8px}
+.sheet table{width:100%;border-collapse:collapse;table-layout:fixed}
+.sheet th{background:#1F3A5F;color:#fff;font-weight:700;padding:6px 7px;font-size:12.5px;border:1px solid #C8D3E0}
+.sheet td{border:1px solid #C8D3E0;padding:6px 8px;vertical-align:middle;font-size:12.5px;overflow-wrap:anywhere}
+.sheet tr:nth-child(odd) td{background:#F7F9FC}
+.sheet td.k{background:#EEF3F9!important;color:#1F3A5F;font-weight:900}
+.sheet td.n{background:#C9A227!important;color:#fff;font-weight:900;text-align:center}
+.sheet td.r{color:#B23A3A;font-weight:700}
+.sheet td.b{font-weight:700}
+.sheet td.c{text-align:center}
+.sheet .rem{margin-top:18px;background:#FFF8E6;border-left:6px solid #C9A227;padding:10px 14px}
+.sheet .rem strong{color:#1F3A5F;display:block;margin-bottom:4px}
+.sheet .rem p{margin:3px 0}
+.sheet .rem p::before{content:"▸ ";color:#C9A227;font-weight:900}
+.ov{position:fixed;inset:0;background:rgba(10,15,22,.92);z-index:20;display:none;flex-direction:column;align-items:center;padding:16px;overflow:auto}
+.ov.on{display:flex}
+.ov p{color:#fff;text-align:center;font-size:18px;max-width:520px}
+.ov img{width:100%;max-width:600px;background:#fff}
+</style>
+<main id="p2" hidden>
+  <div class="actions">
+    <button class="btn img" id="dlImg">Envoyer en image (WhatsApp)</button>
+    <button class="btn pdf" id="dlPdf">Envoyer en PDF</button>
+    <button class="btn back" id="toEdit">← Modifier</button>
+    <p class="msg" id="msg"></p>
+  </div>
+  <div class="frame" id="frame"><div class="scale" id="scale"><div class="sheet" id="sheet"></div></div></div>
+</main>
+
+<div class="ov" id="ov">
+  <p>Appuyez longuement sur l'image, puis choisissez « Enregistrer l'image ».</p>
+  <img id="ovImg" alt="Programme en image">
+  <button class="btn back" id="ovClose" style="margin-top:14px;width:100%;max-width:600px">Fermer</button>
+</div>
+
+<script>
+{
+const MOIS=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
+const JOURS=["Dimanche","Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi"];
+const KEY="prog-sorties-v1";
+const EXEMPLE={start:"2026-12",nb:6,
+ week:[{d:"MARDI",t:"Face au stade olympique",n:"54",p:"KOFFI B. / NAHUM FIDEL"},
+  {d:"JEUDI",t:"Perception (Trésor)",n:"19",p:"NAHUM FIDEL / KOFFI B."},
+  {d:"VENDREDI",t:"Ebimpé (Bloc du terrain)",n:"49",p:"KOFFI B. / NANGUY R. / DABIRÉ P."},
+  {d:"SAMEDI",t:"Carrefour Cissé",n:"47",p:"N'DRI A. / NANGUY R. / DABIRÉ P."}],
+ sun:{"2026-12":{t:"Pharmacie du Marché",n:"10",p:"TOHÉ SIMÉON"},"2027-01":{t:"Terrain Béthel",n:"18",p:"KOUAMÉ KOUAKOU"},
+  "2027-02":{t:"Carrefour Sylla",n:"12",p:"N'DRI ANTOINE"},"2027-03":{t:"Hôtel Sainte Anna",n:"55",p:"KABRAN AMBROISE"},
+  "2027-04":{t:"Carrefour Avenue",n:"44",p:"N'DRI VALÈRE"},"2027-05":{t:"Collège Al Moustapha",n:"48",p:"NAHUM FIDEL"}},
+ hol:[{d:"2027-03-06",t:"Carrefour Cissé",p:"N'DRI ANTOINE"},{d:"2027-03-09",t:"Face au stade olympique",p:"KABRAN AMBROISE"},
+  {d:"2027-03-29",t:"Face au stade olympique",p:"N'DRI VALÈRE"},{d:"2027-05-01",t:"Carrefour Cissé",p:"DÉKOU PROSPER"},
+  {d:"2027-05-06",t:"Perception (Trésor)",p:"TOHÉ SIMÉON"},{d:"2027-05-17",t:"Plaque Arabe",p:"ASSOUAN BRICE"}],
+ notes:["Témoignage public : consultez les jours et les lieux de sortie indiqués au programme des présentoirs mobiles.",
+  "Chaque semaine, les frères retenus sont encouragés à soutenir la sortie.",
+  "Les frères et sœurs sont encouragés à soutenir le présentoir."]};
+const clone=o=>JSON.parse(JSON.stringify(o));
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||!S.week)S=clone(EXEMPLE);
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad=n=>String(n).padStart(2,"0");
+let tm;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));$("saved").textContent="Enregistré ✓";clearTimeout(tm);tm=setTimeout(()=>$("saved").textContent="",1500)}catch(e){}}
+
+function months(){const [y,m]=(S.start||"2026-12").split("-").map(Number);const out=[];
+ for(let i=0;i<S.nb;i++){const d=new Date(y,m-1+i,1);const dow=d.getDay();const first=new Date(d.getFullYear(),d.getMonth(),1+(7-dow)%7);
+  out.push({key:d.getFullYear()+"-"+pad(d.getMonth()+1),label:MOIS[d.getMonth()].toUpperCase()+" "+d.getFullYear(),
+   date:pad(first.getDate())+"/"+pad(first.getMonth()+1)+"/"+first.getFullYear(),short:MOIS[d.getMonth()]+" "+d.getFullYear()})}
+ return out}
+function longDate(iso){if(!iso)return"";const [y,m,d]=iso.split("-").map(Number);const dt=new Date(y,m-1,d);
+ return JOURS[dt.getDay()]+" "+pad(d)+" "+MOIS[m-1]+" "+y}
+function cap(s){return s.charAt(0).toUpperCase()+s.slice(1)}
+function period(){const ms=months();return ms.length?cap(ms[0].short)+"  —  "+cap(ms[ms.length-1].short):""}
+
+const F=(lab,key,val,extra="")=>`<div><label>${lab}</label><input data-k="${key}" value="${esc(val)}" ${extra}></div>`;
+function renderForm(){
+ $("start").value=S.start;
+ $("nb").innerHTML=Array.from({length:12},(_,i)=>`<option value="${i+1}" ${S.nb==i+1?"selected":""}>${i+1} mois</option>`).join("");
+ $("week").innerHTML=S.week.map((w,i)=>`<div class="row">
+  <div class="rowhead"><span class="badge">${esc(w.d)||"Jour"}</span><button class="btn del" data-delw="${i}">Retirer</button></div>
+  ${F("Jour","w."+i+".d",w.d)}
+  <div class="g2">${F("Territoire","w."+i+".t",w.t)}${F("N°","w."+i+".n",w.n,'inputmode="numeric"')}</div>
+  ${F("Dirigé par","w."+i+".p",w.p)}</div>`).join("");
+ $("sun").innerHTML=months().map(m=>{const v=S.sun[m.key]||{};return `<div class="row">
+  <div class="rowhead"><span class="badge">${m.label}</span><span class="date">Dim. ${m.date}</span></div>
+  <div class="g2">${F("Territoire","s."+m.key+".t",v.t)}${F("N°","s."+m.key+".n",v.n,'inputmode="numeric"')}</div>
+  ${F("Dirigé par","s."+m.key+".p",v.p)}</div>`}).join("");
+ $("hol").innerHTML=S.hol.map((h,i)=>`<div class="row">
+  <div class="rowhead"><span class="date" id="hl${i}">${esc(longDate(h.d))||"Choisir la date"}</span><button class="btn del" data-delh="${i}">Retirer</button></div>
+  ${F("Date","h."+i+".d",h.d,'type="date"')}
+  ${F("Territoire","h."+i+".t",h.t)}${F("Dirigé par","h."+i+".p",h.p)}</div>`).join("");
+ $("notes").innerHTML=[0,1,2].map(i=>`<label>Remarque ${i+1}</label><textarea data-k="n.${i}">${esc(S.notes[i])}</textarea>`).join("");
+ $("sub").textContent=period();
+}
+document.addEventListener("input",e=>{const k=e.target.dataset.k;if(!k)return;const [a,b,c]=k.split(".");const v=e.target.value;
+ if(a==="w")S.week[b][c]=v;
+ if(a==="s"){S.sun[b]=S.sun[b]||{};S.sun[b][c]=v}
+ if(a==="h"){S.hol[b][c]=v;if(c==="d")$("hl"+b).textContent=longDate(v)||"Choisir la date"}
+ if(a==="n")S.notes[b]=v;
+ save()});
+$("start").addEventListener("change",e=>{if(e.target.value){S.start=e.target.value;save();renderForm()}});
+$("nb").addEventListener("change",e=>{S.nb=+e.target.value;save();renderForm()});
+document.addEventListener("click",e=>{const t=e.target;
+ if(t.dataset.delw!==undefined){S.week.splice(+t.dataset.delw,1);save();renderForm()}
+ if(t.dataset.delh!==undefined){S.hol.splice(+t.dataset.delh,1);save();renderForm()}});
+$("addWeek").onclick=()=>{S.week.push({d:"",t:"",n:"",p:""});save();renderForm()};
+$("addHol").onclick=()=>{S.hol.push({d:"",t:"",p:""});save();renderForm();const r=$("hol").lastElementChild;r&&r.scrollIntoView({block:"center"})};
+let armed=false;
+$("reset").onclick=e=>{if(!armed){armed=true;e.target.textContent="Touchez encore pour confirmer (tout sera effacé)";setTimeout(()=>{armed=false;e.target.textContent="Remettre l'exemple de départ"},4000);return}
+ S=clone(EXEMPLE);save();renderForm();armed=false;e.target.textContent="Remettre l'exemple de départ"};
+
+function renderSheet(){const ms=months();
+ const hols=S.hol.filter(h=>h.d||h.t||h.p).slice().sort((a,b)=>(a.d||"").localeCompare(b.d||""));
+ const notes=S.notes.filter(n=>n&&n.trim());
+ $("sheet").innerHTML=`<div class="ban"><h3>PROGRAMME DES SORTIES EN PRÉDICATION</h3><div>${esc(period())}</div></div>
+ <h4>① Chaque semaine<i>les mêmes lieux, tous les mois</i></h4>
+ <table><colgroup><col style="width:16%"><col style="width:32%"><col style="width:8%"><col></colgroup>
+ <tr><th>Jour</th><th>Territoire</th><th>N°</th><th>Dirigé par</th></tr>
+ ${S.week.map(w=>`<tr><td class="k c">${esc(w.d.toUpperCase())}</td><td class="b">${esc(w.t)}</td><td class="n">${esc(w.n)}</td><td>${esc(w.p)}</td></tr>`).join("")}</table>
+ <h4>② Le 1er dimanche du mois<i>sortie spéciale</i></h4>
+ <table><colgroup><col style="width:21%"><col style="width:18%"><col style="width:30%"><col style="width:8%"><col></colgroup>
+ <tr><th>Mois</th><th>Date</th><th>Territoire</th><th>N°</th><th>Dirigé par</th></tr>
+ ${ms.map(m=>{const v=S.sun[m.key]||{};return `<tr><td class="k">${m.label}</td><td class="r c">Dim. ${m.date}</td><td class="b">${esc(v.t)}</td><td class="n">${esc(v.n)}</td><td>${esc(v.p)}</td></tr>`}).join("")}</table>
+ ${hols.length?`<h4>③ Les jours fériés</h4>
+ <table><colgroup><col style="width:33%"><col style="width:36%"><col></colgroup>
+ <tr><th>Date</th><th>Territoire</th><th>Dirigé par</th></tr>
+ ${hols.map(h=>`<tr><td class="r">${esc(longDate(h.d))}</td><td class="b">${esc(h.t)}</td><td>${esc(h.p)}</td></tr>`).join("")}</table>`:""}
+ ${notes.length?`<div class="rem"><strong>À RETENIR</strong>${notes.map(n=>`<p>${esc(n)}</p>`).join("")}</div>`:""}`;
+ fit()}
+function fit(){const w=$("frame").clientWidth;const k=Math.min(1,w/794);$("scale").style.transform=`scale(${k})`;$("frame").style.height=($("sheet").offsetHeight*k)+"px"}
+const ro=new ResizeObserver(()=>{if(!$("p2").hidden)fit()});ro.observe(document.body);
+
+function show(n){$("p1").hidden=n!==1;$("p2").hidden=n!==2;$("t1").setAttribute("aria-selected",n===1);$("t2").setAttribute("aria-selected",n===2);
+ if(n===2)renderSheet();window.scrollTo(0,0)}
+$("t1").onclick=()=>show(1);$("t2").onclick=()=>show(2);$("toView").onclick=()=>show(2);$("toEdit").onclick=()=>show(1);
+
+function load(src){return new Promise((ok,ko)=>{const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=ko;document.head.appendChild(s)})}
+async function snap(){
+ if(!window.html2canvas)await load("https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js");
+ const box=document.createElement("div");box.style.cssText="position:fixed;left:-10000px;top:0";box.appendChild($("sheet").cloneNode(true));document.body.appendChild(box);
+ try{return await html2canvas(box.firstChild,{scale:2,backgroundColor:"#ffffff"})}finally{box.remove()}}
+const fname=ext=>"Programme_sorties_"+(S.start||"")+"."+ext;
+async function saveFile(blob,name,cv){
+ const file=new File([blob],name,{type:blob.type});
+ try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:"Programme des sorties"});$("msg").textContent="";return}}catch(e){if(e&&e.name==="AbortError"){$("msg").textContent="";return}}
+ try{const u=URL.createObjectURL(blob);const a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);$("msg").textContent="Fichier enregistré ✓ Vous pouvez l'envoyer sur WhatsApp.";return}catch(e){}
+ $("ovImg").src=cv.toDataURL("image/png");$("ov").classList.add("on");$("msg").textContent=""}
+async function run(kind){$("msg").textContent="Préparation… patientez quelques secondes";
+ try{const cv=await snap();
+  if(kind==="img"){const b=await new Promise(r=>cv.toBlob(r,"image/png"));await saveFile(b,fname("png"),cv)}
+  else{if(!window.jspdf)await load("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js");
+   const pdf=new jspdf.jsPDF({unit:"mm",format:"a4"});const h=Math.min(297,cv.height*210/cv.width);
+   pdf.addImage(cv.toDataURL("image/jpeg",.92),"JPEG",0,0,210,h);await saveFile(pdf.output("blob"),fname("pdf"),cv)}
+ }catch(e){$("msg").textContent="Désolé, ça n'a pas marché. Faites une capture d'écran du programme."}}
+$("dlImg").onclick=()=>run("img");$("dlPdf").onclick=()=>run("pdf");
+$("ovClose").onclick=()=>$("ov").classList.remove("on");
+renderForm();
+}
+</script>
+</body>
+</html>
